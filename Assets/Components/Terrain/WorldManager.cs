@@ -16,6 +16,10 @@ namespace Antymology.Terrain
         /// </summary>
         public GameObject antPrefab;
 
+        public Vector3 randomposition;
+
+        public const int maxAnts = 100;
+
         /// <summary>
         /// The material used for eech block.
         /// </summary>
@@ -40,6 +44,8 @@ namespace Antymology.Terrain
         /// Random number generator.
         /// </summary>
         private SimplexNoise SimplexNoise;
+
+        private int isQueen;
 
         #endregion
 
@@ -74,6 +80,7 @@ namespace Antymology.Terrain
         /// </summary>
         private void Start()
         {
+            isQueen = 0;
             GenerateData();
             GenerateChunks();
 
@@ -88,6 +95,24 @@ namespace Antymology.Terrain
         /// </summary>
         private void GenerateAnts()
         {
+            for (int i = 0; i < maxAnts; i++)
+            {
+                if (isQueen == 0)
+                {
+                    ///We know the size of the chunk based on the ConfigurationManager
+                    randomposition = new Vector3(
+                        Random.Range(0, ConfigurationManager.Instance.World_Diameter),
+                        Random.Range(0, ConfigurationManager.Instance.World_Diameter) ,
+                        Random.Range(0, ConfigurationManager.Instance.World_Height))
+                    Instanciate(Ant_Queen, randomposition, Quaternion.identity);
+                    isQueen = 1;
+                }
+                randomposition = new Vector3(
+                        Random.Range(0, ConfigurationManager.Instance.World_Diameter),
+                        Random.Range(0, ConfigurationManager.Instance.World_Diameter),
+                        Random.Range(0, ConfigurationManager.Instance.World_Height))
+                Instanciate(Ant_normal, randomposition, Quaternion.identity)
+            }
             throw new NotImplementedException();
         }
 
