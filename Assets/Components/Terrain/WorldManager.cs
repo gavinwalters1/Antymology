@@ -14,7 +14,9 @@ namespace Antymology.Terrain
         /// <summary>
         /// The prefab containing the ant.
         /// </summary>
-        public GameObject antPrefab;
+        public GameObject Ant_Queen;
+
+        public GameObject Ant_normal;
 
         public Vector3 randomposition;
 
@@ -90,6 +92,15 @@ namespace Antymology.Terrain
             GenerateAnts();
         }
 
+        //private void getRandomBlock(AbstractBlock[,,,] Blocks)
+        /// <summary>
+        /// {
+        /// </summary>
+           /// int randomindex = Random.Range(0, AbstractBlock.length);
+
+           /// return Blocks[randomindex];
+        ///}
+
         /// <summary>
         /// TO BE IMPLEMENTED BY YOU
         /// </summary>
@@ -102,16 +113,16 @@ namespace Antymology.Terrain
                     ///We know the size of the chunk based on the ConfigurationManager
                     randomposition = new Vector3(
                         Random.Range(0, ConfigurationManager.Instance.World_Diameter),
-                        Random.Range(0, ConfigurationManager.Instance.World_Diameter) ,
-                        Random.Range(0, ConfigurationManager.Instance.World_Height))
+                        Random.Range(0, ConfigurationManager.Instance.World_Diameter),
+                        3.9);
                     Instanciate(Ant_Queen, randomposition, Quaternion.identity);
                     isQueen = 1;
                 }
                 randomposition = new Vector3(
                         Random.Range(0, ConfigurationManager.Instance.World_Diameter),
                         Random.Range(0, ConfigurationManager.Instance.World_Diameter),
-                        Random.Range(0, ConfigurationManager.Instance.World_Height))
-                Instanciate(Ant_normal, randomposition, Quaternion.identity)
+                        3.9);
+                Instanciate(Ant_normal, randomposition, Quaternion.identity);
             }
             throw new NotImplementedException();
         }

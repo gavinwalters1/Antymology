@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Ants : MonoBehaviour
 {
-    public double health;
+    public float health;
     private const float minHealth = 0;
     public float moveSpeed = 3f;
     private Vector2 Targetposition;
@@ -13,7 +13,7 @@ public class Ants : MonoBehaviour
     void Start()
     {
         timespent = 100;
-        health = Random.Range(100.0, 10000.0);
+        health = Random.Range(100.0f, 10000.0f);
         Targetposition = new Vector2(Random.Range(-1.0f, 1.0f), Random.Range(-1.0f, 1.0f)).normalized;
         movePerSec = moveSpeed * Targetposition;
         
@@ -39,10 +39,22 @@ public class Ants : MonoBehaviour
         if (Physics.Raycast(transform.position, down, 1))
         {
 
-          if (hit.collider.gameObject.TryGetComponent<Abstractblock>)
+          if (hit.collider.gameObject.TryGetComponent<AbstractBlock>)
              {
                     Abstractblock currentblock = collision.gameObject.TryGetComponent<Abstractblock>;
-                    if (currentblock.CompareTag("Mulch"){
+                    if (currentblock.CompareTag("Mulch")){
+
+                }
+            }
+        }
+
+        if (Physics.Raycast(transform.position, forward, 1))
+        {
+
+            if (hit.collider.gameObject.TryGetComponent<Abstractblock>)
+            {
+                Abstractblock currentblock = collision.gameObject.TryGetComponent<Abstractblock>;
+                if (currentblock.CompareTag("Mulch")){
 
                 }
             }
