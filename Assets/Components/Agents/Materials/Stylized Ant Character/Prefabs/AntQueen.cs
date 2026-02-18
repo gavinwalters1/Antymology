@@ -9,6 +9,8 @@ public class AntQueen : Ants
     private Vector2 Targetposition;
     private float timespent;
     private Vector2 movePerSec;
+    public float weightphermonecount;
+    public PheromoneReleaser
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {

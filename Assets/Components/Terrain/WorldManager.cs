@@ -49,6 +49,8 @@ namespace Antymology.Terrain
 
         private int isQueen;
 
+        public float[,] pheromoneField;
+
         #endregion
 
         #region Initialization
@@ -90,6 +92,7 @@ namespace Antymology.Terrain
             Camera.main.transform.LookAt(new Vector3(Blocks.GetLength(0), 0, Blocks.GetLength(2)));
 
             GenerateAnts();
+            pheromoneField = new float[100, 100]
         }
 
         //private void getRandomBlock(AbstractBlock[,,,] Blocks)
