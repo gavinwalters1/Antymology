@@ -33,7 +33,7 @@ public class Ants : MonoBehaviour
 
         rb = GetComponent<Rigidbody>();
         timespent = 500;
-        health = Random.Range(100.0f, 10000.0f);
+        health = Random.Range(100.0f, 1000.0f);
         maxHealth = health;
         Targetposition = new Vector3(Random.Range(-1.0f, 1.0f), Random.Range(-1.0f, 1.0f), Random.Range(-1.0f, 1.0f)).normalized;
         movePerSec = moveSpeed * Targetposition;
@@ -215,18 +215,6 @@ public class Ants : MonoBehaviour
 
 
 
-    ///if (Physics.Raycast(transform.position, forward, 1))
-    ///{
-
-    ///if (hit.collider.gameObject.TryGetComponent<Abstractblock>)
-    /// {
-    ///   Abstractblock currentblock = collision.gameObject.TryGetComponent<Abstractblock>;
-    ///   if (currentblock.CompareTag("Mulch")){
-
-    ///      }
-    ///  }
-    ///}
-
 
 void TryClimb(RaycastHit hit)
 {
@@ -271,6 +259,7 @@ void TryClimb(RaycastHit hit)
 
 }
 
+    /// climbs the block setting itself so it does not hit anything above and doesnt clip through the blocks
 void Climb(int height)
 {
     Vector3 climbTarget =
@@ -291,28 +280,7 @@ void Climb(int height)
         }
 
     }
-    void Update()
-    {
-        Debug.Log(transform.position);
-    }
 
 
 
-    ///void OnCollisionEnter(Collision collision)
-    ///{
-    ///if (collision.gameObject.TryGetComponent<Pheromone>)
-    ///{
-    /// MulchBlock currentblock = collision.gameObject.TryGetComponent<MulchBlock>;
-
-
-    ///}
-    ///}
-    ///void OnParticleCollision(GameObject pheromone)
-    ///{
-    /// if (other.CompareTag("Phermone"))
-    ///{
-    /// float ranVar = Random.Range(1, 100);
-
-    ///}
-    ///}
 }

@@ -19,7 +19,6 @@ namespace Antymology.Terrain
 
 
         public int Instances = 1000;
-        public Transform runtimeContainer;
 
 
 
@@ -41,6 +40,9 @@ namespace Antymology.Terrain
         /// The raw data of the underlying world structure.
         /// </summary>
         public AbstractBlock[,,] Blocks;
+
+        public Transform runtimeContainer;
+
 
         /// <summary>
         /// Reference to the geometry data of the chunks.
@@ -70,6 +72,8 @@ namespace Antymology.Terrain
         /// </summary>
         void Awake()
         {
+            runtimeContainer = new GameObject("RuntimeAntContainer").transform;
+
             // Generate new random number generator
             RNG = new System.Random(ConfigurationManager.Instance.Seed);
 
@@ -97,10 +101,10 @@ namespace Antymology.Terrain
             isQueen = 0;
             GenerateData();
             GenerateChunks();
+
             Camera.main.transform.position = new Vector3(0 / 2, Blocks.GetLength(1), 0);
             Camera.main.transform.LookAt(new Vector3(Blocks.GetLength(0), 0, Blocks.GetLength(2)));
 
-            pheromoneField = new float[100, 100];
         }
 
         //private void getRandomBlock(AbstractBlock[,,,] Blocks)
@@ -416,9 +420,9 @@ namespace Antymology.Terrain
             }
 
             Vector3 spawnPosition = new Vector3(
-                worldX + 0.5f,
+                worldX + 0.5f + 5,
                 worldY + 1.5f,
-                worldZ + 0.5f
+                worldZ + 0.5f + 5
             );
 
             // Spawn Queen
