@@ -3,6 +3,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Antymology.Terrain
 {
@@ -14,6 +15,15 @@ namespace Antymology.Terrain
         /// <summary>
         /// The prefab containing the ant.
         /// </summary>
+        /// 
+
+
+        public int Instances = 1000;
+        public Transform runtimeContainer;
+
+
+
+
         public GameObject Ant_Queen;
 
         public GameObject Ant_normal;
@@ -30,7 +40,7 @@ namespace Antymology.Terrain
         /// <summary>
         /// The raw data of the underlying world structure.
         /// </summary>
-        private AbstractBlock[,,] Blocks;
+        public AbstractBlock[,,] Blocks;
 
         /// <summary>
         /// Reference to the geometry data of the chunks.
@@ -87,48 +97,25 @@ namespace Antymology.Terrain
             isQueen = 0;
             GenerateData();
             GenerateChunks();
-
             Camera.main.transform.position = new Vector3(0 / 2, Blocks.GetLength(1), 0);
             Camera.main.transform.LookAt(new Vector3(Blocks.GetLength(0), 0, Blocks.GetLength(2)));
 
-            GenerateAnts();
-            pheromoneField = new float[100, 100]
+            pheromoneField = new float[100, 100];
         }
 
         //private void getRandomBlock(AbstractBlock[,,,] Blocks)
         /// <summary>
         /// {
         /// </summary>
-           /// int randomindex = Random.Range(0, AbstractBlock.length);
+        /// int randomindex = Random.Range(0, AbstractBlock.length);
 
-           /// return Blocks[randomindex];
+        /// return Blocks[randomindex];
         ///}
 
         /// <summary>
         /// TO BE IMPLEMENTED BY YOU
         /// </summary>
-        private void GenerateAnts()
-        {
-            for (int i = 0; i < maxAnts; i++)
-            {
-                if (isQueen == 0)
-                {
-                    ///We know the size of the chunk based on the ConfigurationManager
-                    randomposition = new Vector3(
-                        Random.Range(0, ConfigurationManager.Instance.World_Diameter),
-                        Random.Range(0, ConfigurationManager.Instance.World_Diameter),
-                        3.9);
-                    Instanciate(Ant_Queen, randomposition, Quaternion.identity);
-                    isQueen = 1;
-                }
-                randomposition = new Vector3(
-                        Random.Range(0, ConfigurationManager.Instance.World_Diameter),
-                        Random.Range(0, ConfigurationManager.Instance.World_Diameter),
-                        3.9);
-                Instanciate(Ant_normal, randomposition, Quaternion.identity);
-            }
-            throw new NotImplementedException();
-        }
+
 
         #endregion
 
@@ -173,7 +160,7 @@ namespace Antymology.Terrain
                 ChunkZCoordinate < 0 ||
                 ChunkXCoordinate >= Blocks.GetLength(0) ||
                 ChunkYCoordinate >= Blocks.GetLength(1) ||
-                ChunkZCoordinate >= Blocks.GetLength(2) 
+                ChunkZCoordinate >= Blocks.GetLength(2)
             )
                 return new AirBlock();
 
@@ -272,9 +259,15 @@ namespace Antymology.Terrain
             GenerateSphericalContainers();
         }
 
+
+
+
         /// <summary>
         /// Generates the preliminary world data based on perlin noise.
         /// </summary>
+        /// 
+
+
         private void GeneratePreliminaryWorld()
         {
             for (int x = 0; x < Blocks.GetLength(0); x++)
@@ -404,6 +397,51 @@ namespace Antymology.Terrain
                 }
             }
         }
+        public AntQueen GenerateAnts(AntGenome genome, QueenGenome genomeQ)
+
+        { 
+            // Pick a spawn position near center of world
+            int worldX = Blocks.GetLength(0) / 2;
+            int worldZ = Blocks.GetLength(2) / 2;
+
+            // Find the highest solid block at that X,Z
+            int worldY = 0;
+            for (int y = Blocks.GetLength(1) - 1; y >= 0; y--)
+            {
+                if (!(Blocks[worldX, y, worldZ] is AirBlock))
+                {
+                    worldY = y + 1; // Spawn just above ground
+                    break;
+                }
+            }
+
+            Vector3 spawnPosition = new Vector3(
+                worldX + 0.5f,
+                worldY + 1.5f,
+                worldZ + 0.5f
+            );
+
+            // Spawn Queen
+            AntQueen queen = Instantiate(Ant_Queen, spawnPosition, Quaternion.identity, runtimeContainer)
+                  .GetComponent<AntQueen>();
+            ApplyGenome(queen, genomeQ);
+
+
+            // Spawn normal ants
+            for (int i = 1; i < maxAnts; i++)
+            {
+                Ants ant = Instantiate(Ant_normal, spawnPosition, Quaternion.identity, runtimeContainer)
+            .GetComponent<Ants>();
+                ApplyGenome(ant, genome);
+            }
+            return queen;
+        }
+
+
+
+
+
+
 
         /// <summary>
         /// Given a world coordinate, tells the chunk holding that coordinate to update.
@@ -420,9 +458,9 @@ namespace Antymology.Terrain
             int updateY = Mathf.FloorToInt(worldYCoordinate / ConfigurationManager.Instance.Chunk_Diameter);
             int updateZ = Mathf.FloorToInt(worldZCoordinate / ConfigurationManager.Instance.Chunk_Diameter);
             Chunks[updateX, updateY, updateZ].updateNeeded = true;
-            
+
             // Also flag all 6 neighbours for update as well
-            if(updateX - 1 >= 0)
+            if (updateX - 1 >= 0)
                 Chunks[updateX - 1, updateY, updateZ].updateNeeded = true;
             if (updateX + 1 < Chunks.GetLength(0))
                 Chunks[updateX + 1, updateY, updateZ].updateNeeded = true;
@@ -470,9 +508,41 @@ namespace Antymology.Terrain
                         Chunks[x, y, z] = chunkScript;
                     }
         }
+        void ApplyGenome(Ants ant, AntGenome genome)
+        {
+            ant.weightDig = genome.weightDig;
+            ant.weightDistribute = genome.weightDistribute;
+            ant.weightForQueen = genome.weightForQueen;
+            ant.weightConsumeMulch = genome.weightConsumeMulch;
+            ant.weightHealthforQueen = genome.weightHealthforQueen;
+            ant.weightHealthforOther = genome.weightHealthforOther;
+            ant.weightToQueen = genome.weightToQueen;
+
+        }
+
+        void ApplyGenome(AntQueen ant, QueenGenome genome)
+        {
+            ant.weightDig = genome.weightDig;
+            ant.weightDistribute = genome.weightDistribute;
+            ant.weightBuild = genome.weightBuild;
+            ant.weightConsumeMulch = genome.weightConsumeMulch;
+
+        }
+        public void RegenerateWorld()
+        {
+            GenerateData();
+
+            foreach (Chunk chunk in Chunks)
+            {
+                chunk.GenerateMesh();
+            }
+        }
 
         #endregion
 
         #endregion
     }
-}
+    }
+
+
+

@@ -41,5 +41,10 @@ namespace Antymology.Terrain
         }
 
         #endregion
+        private void Start()
+        {
+
+        }
     }
+
 }

@@ -123,6 +123,8 @@ namespace Antymology.Terrain
             // Optimize, and normal calculation
             MeshUtility.Optimize(mesh);
             mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            collider.sharedMesh = null;   // Clear old collision data first
             collider.sharedMesh = mesh;
         }
 
